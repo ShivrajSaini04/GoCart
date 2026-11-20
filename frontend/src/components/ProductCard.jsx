@@ -45,13 +45,6 @@ const ProductCard = ({
         }
     };
 
-    const handleBuyNow = () => {
-        if (stock > 0) {
-            dispatch(addToCart({ _id, name, price, imageUrl, quantity: 1 }));
-            navigate('/checkout');
-        }
-    };
-
     const handleWishlist = () => {
         if (onWishlist) {
             onWishlist({ _id, name, imageUrl, price });
@@ -72,6 +65,7 @@ const ProductCard = ({
         >
             <div className="product-image-container">
                 <img src={imageUrl || '/placeholder.jpg'} alt={name} />
+                {category && <div className="product-category">{category}</div>}
                 {isOutOfStock && <div className="product-badge out-of-stock">Out of Stock</div>}
                 {stock < 5 && stock > 0 && <div className="product-badge low-stock">Only {stock} Left</div>}
                 <button
@@ -85,6 +79,7 @@ const ProductCard = ({
             </div>
 
             <div className="product-info">
+                <span className="product-brand">{name ? name.split(' ')[0].toUpperCase() : ''}</span>
                 <h3 className="product-name">{name || 'Product Name'}</h3>
 
                 {description && <p className="product-description">{description}</p>}
@@ -113,13 +108,6 @@ const ProductCard = ({
                         disabled={isOutOfStock}
                     >
                         {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
-                    </button>
-                    <button
-                        className="btn-buy-now"
-                        onClick={handleBuyNow}
-                        disabled={isOutOfStock}
-                    >
-                        Buy
                     </button>
                 </div>
             </div>
