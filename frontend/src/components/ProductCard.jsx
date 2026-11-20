@@ -65,7 +65,6 @@ const ProductCard = ({
         >
             <div className="product-image-container">
                 <img src={imageUrl || '/placeholder.jpg'} alt={name} />
-                {category && <div className="product-category">{category}</div>}
                 {isOutOfStock && <div className="product-badge out-of-stock">Out of Stock</div>}
                 {stock < 5 && stock > 0 && <div className="product-badge low-stock">Only {stock} Left</div>}
                 <button
