@@ -17,8 +17,6 @@ import About from './pages/About';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import NotFound from './pages/NotFound';
 import Cart from './components/Cart';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollManager from './components/ScrollManager';
 import { Routes, Route, Navigate } from 'react-router-dom';

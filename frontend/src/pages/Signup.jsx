@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Lock, Mail, UserRound } from 'lucide-react';
+import { Lock, Mail, UserRound, X } from 'lucide-react';
 import apiService from '../services/api';
+import logo from '../assets/logo1.png';
 import '../style/auth.css';
 
 const Signup = () => {
@@ -43,9 +44,18 @@ const Signup = () => {
     return (
         <main className="auth-page">
             <section className="auth-card">
+                <button
+                    type="button"
+                    className="auth-close"
+                    onClick={() => navigate('/')}
+                    aria-label="Close"
+                >
+                    <X size={16} />
+                </button>
                 <header className="auth-header">
+                    <img src={logo} alt="GoCart Logo" className="auth-logo" />
                     <h1>Create your account</h1>
-                    <p>Sign up to track orders and check out faster.</p>
+                    <p className="auth-subtitle">Sign up to track orders and check out faster.</p>
                 </header>
 
                 {error && <p className="auth-error">{error}</p>}
@@ -120,10 +130,15 @@ const Signup = () => {
                     </button>
                 </form>
 
-                <p className="auth-note">Your account is created once you enter the code we email you.</p>
-
                 <p className="auth-switch">
                     Already have an account? <Link to="/login">Log in</Link>
+                </p>
+
+                <p className="auth-terms">
+                    By continuing, you agree to the{' '}
+                    <Link to="/about">Terms &amp; Conditions</Link>{' '}
+                    and{' '}
+                    <Link to="/privacy-policy">Privacy Policy</Link>
                 </p>
             </section>
         </main>

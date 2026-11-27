@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { CreditCard, Truck } from 'lucide-react';
@@ -6,11 +6,14 @@ import { clearCart } from '../redux/cartSlice';
 import { formatPrice, getCartTotals } from '../utils/price';
 import { loadRazorpayCheckout } from '../utils/razorpay';
 import apiService from '../services/api';
+import ConfirmModal from '../components/ConfirmModal';
 import '../style/checkout.css';
 
 const RAZORPAY_KEY = import.meta.env.VITE_RAZORPAY_KEY_ID;
 
 const emptyAddress = { fullname: '', street: '', city: '', postalCode: '', country: 'India' };
+
+const cartKeyOf = (item) => item.cartKey || `${item._id}__${item.size || 'default'}`;
 
 const Checkout = () => {
     const cartItem = useSelector((state) => state.cart.cartItem);
@@ -22,8 +25,27 @@ const Checkout = () => {
     const [paymentMethod, setPaymentMethod] = useState(RAZORPAY_KEY ? 'online' : 'cod');
     const [error, setError] = useState('');
     const [placing, setPlacing] = useState(false);
+    const [selectedKeys, setSelectedKeys] = useState([]);
+    const [showSizeErrorModal, setShowSizeErrorModal] = useState(false);
+    const [sizeErrorMessage, setSizeErrorMessage] = useState('');
 
-    const { subtotal, shipping, total } = getCartTotals(cartItem);
+    useEffect(() => {
+        const stored = sessionStorage.getItem('cartSelectedKeys');
+        if (stored) {
+            try {
+                setSelectedKeys(JSON.parse(stored));
+            } catch {
+                setSelectedKeys([]);
+            }
+        }
+    }, []);
+
+    const allKeys = cartItem.map(cartKeyOf);
+    const itemsToOrder = cartItem.filter((item) =>
+        selectedKeys.length === 0 ? true : selectedKeys.includes(cartKeyOf(item))
+    );
+
+    const { subtotal, shipping, total } = getCartTotals(itemsToOrder);
 
     const handleChange = (event) => {
         setAddress({ ...address, [event.target.name]: event.target.value });
@@ -58,6 +80,15 @@ const Checkout = () => {
         setError('');
         setPlacing(true);
 
+        // Validate that every selected item has a valid shoe size
+        const itemWithoutSize = itemsToOrder.find((item) => !item.size);
+        if (itemWithoutSize) {
+            setSizeErrorMessage(`Select a valid size for "${itemWithoutSize.name}" before placing the order.`);
+            setShowSizeErrorModal(true);
+            setPlacing(false);
+            return;
+        }
+
         try {
             let paymentId;
 
@@ -68,10 +99,11 @@ const Checkout = () => {
             }
 
             await apiService.createOrder({
-                items: cartItem.map((item) => ({
+                items: itemsToOrder.map((item) => ({
                     product: item._id,
                     quantity: item.quantity || 1,
-                    price: item.price
+                    price: item.price,
+                    size: item.size || 'default'
                 })),
                 address,
                 paymentId,
@@ -179,9 +211,9 @@ const Checkout = () => {
                         <h2>Your order</h2>
 
                         <ul className="checkout-item-list">
-                            {cartItem.map((item) => (
+                            {itemsToOrder.map((item) => (
                                 <li key={item._id}>
-                                    <span>{item.name} × {item.quantity || 1}</span>
+                                    <span>{item.name}{item.size ? ` (Size: UK ${item.size})` : ''} × {item.quantity || 1}</span>
                                     <span>{formatPrice(item.price * (item.quantity || 1))}</span>
                                 </li>
                             ))}
@@ -210,6 +242,23 @@ const Checkout = () => {
                     </aside>
                 </form>
             </div>
+
+            {/* Size validation error modal */}
+            <ConfirmModal
+                isOpen={showSizeErrorModal}
+                title="Missing Size"
+                message={sizeErrorMessage}
+                confirmText="Go to Cart"
+                cancelText=""
+                iconBg="#fdecea"
+                iconColor="#ff6b00"
+                confirmVariant="primary"
+                onConfirm={() => {
+                    setShowSizeErrorModal(false);
+                    navigate('/cart');
+                }}
+                onCancel={() => setShowSizeErrorModal(false)}
+            />
         </main>
     );
 };

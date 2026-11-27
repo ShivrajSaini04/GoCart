@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
@@ -10,7 +11,15 @@ const Cart = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
-    const { subtotal, shipping, total } = getCartTotals(cartItem);
+    const [selectedKeys, setSelectedKeys] = useState([]);
+
+    const cartKeyOf = (item) => item.cartKey || `${item._id}__${item.size || 'default'}`;
+    const allKeys = cartItem.map(cartKeyOf);
+    const selectedItems = cartItem.filter((item) =>
+        selectedKeys.length === 0 ? true : selectedKeys.includes(cartKeyOf(item))
+    );
+
+    const { subtotal, shipping, total } = getCartTotals(selectedItems);
 
     // Older carts saved before sizes existed have no cartKey; rebuild it the same
     // way the reducer does so remove/update still target the right line.
@@ -45,13 +54,30 @@ const Cart = () => {
 
                 <div className="cart-layout">
                     <section className="cart-items">
-                        {cartItem.map((item) => (
-                            <article className="cart-item" key={keyOf(item)}>
+                        {cartItem.map((item) => {
+                            const key = cartKeyOf(item);
+                            const isSelected = selectedKeys.length === 0 || selectedKeys.includes(key);
+                            return (
+                            <article className="cart-item" key={key}>
                                 <Link to={`/products/${item._id}`} className="cart-item-image">
                                     <img src={item.imageUrl || '/placeholder.jpg'} alt={item.name} />
                                 </Link>
 
                                 <div className="cart-item-details">
+                                    <input
+                                        type="checkbox"
+                                        checked={isSelected}
+                                        onChange={() => {
+                                            if (selectedKeys.length === 0) {
+                                                setSelectedKeys(allKeys.filter((k) => k !== key));
+                                            } else if (selectedKeys.includes(key)) {
+                                                setSelectedKeys(selectedKeys.filter((k) => k !== key));
+                                            } else {
+                                                setSelectedKeys([...selectedKeys, key]);
+                                            }
+                                        }}
+                                        style={{ marginTop: 2 }}
+                                    />
                                     <Link to={`/products/${item._id}`} className="cart-item-name">{item.name}</Link>
                                     {item.size && <span className="cart-item-size">Size: UK {item.size}</span>}
                                     <p className="cart-item-price">{formatPrice(item.price)}</p>
@@ -87,7 +113,8 @@ const Cart = () => {
 
                                 <p className="cart-item-total">{formatPrice(item.price * (item.quantity || 1))}</p>
                             </article>
-                        ))}
+                            );
+                        })}
                     </section>
 
                     <aside className="cart-summary">
@@ -114,7 +141,15 @@ const Cart = () => {
                             <span>{formatPrice(total)}</span>
                         </div>
 
-                        <button type="button" className="cart-primary-btn" onClick={() => navigate('/checkout')}>
+                        {selectedItems.some((item) => !item.size) ? (
+                            <p className="cart-summary-hint" style={{ color: '#f04438', marginBottom: 12 }}>
+                                Select valid size for: {selectedItems.filter((item) => !item.size).map((item) => item.name).join(', ')} before checkout
+                            </p>
+                        ) : null}
+                        <button type="button" className="cart-primary-btn" onClick={() => {
+                            sessionStorage.setItem('cartSelectedKeys', JSON.stringify(selectedKeys));
+                            navigate('/checkout');
+                        }}>
                             Proceed to checkout
                         </button>
 
