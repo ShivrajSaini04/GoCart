@@ -28,6 +28,7 @@ const Checkout = () => {
     const [selectedKeys, setSelectedKeys] = useState([]);
     const [showSizeErrorModal, setShowSizeErrorModal] = useState(false);
     const [sizeErrorMessage, setSizeErrorMessage] = useState('');
+    const [showNoItemsModal, setShowNoItemsModal] = useState(false);
 
     useEffect(() => {
         const stored = sessionStorage.getItem('cartSelectedKeys');
@@ -41,9 +42,14 @@ const Checkout = () => {
     }, []);
 
     const allKeys = cartItem.map(cartKeyOf);
+    // Only explicitly selected items (via checkboxes or Buy Now) should be included in order
     const itemsToOrder = cartItem.filter((item) =>
-        selectedKeys.length === 0 ? true : selectedKeys.includes(cartKeyOf(item))
+        selectedKeys.includes(cartKeyOf(item))
     );
+
+    // Check if ANY item in cart is missing size - validate ALL items, not just selected
+    const itemsWithoutSize = cartItem.filter((item) => !item.size);
+    const hasItemsWithoutSize = itemsWithoutSize.length > 0;
 
     const { subtotal, shipping, total } = getCartTotals(itemsToOrder);
 
@@ -80,10 +86,17 @@ const Checkout = () => {
         setError('');
         setPlacing(true);
 
-        // Validate that every selected item has a valid shoe size
-        const itemWithoutSize = itemsToOrder.find((item) => !item.size);
-        if (itemWithoutSize) {
-            setSizeErrorMessage(`Select a valid size for "${itemWithoutSize.name}" before placing the order.`);
+        // No items selected for checkout
+        if (itemsToOrder.length === 0) {
+            setShowNoItemsModal(true);
+            setPlacing(false);
+            return;
+        }
+
+        // Validate that selected items have valid shoe size
+        const selectedItemsWithoutSize = itemsToOrder.filter((item) => !item.size);
+        if (selectedItemsWithoutSize.length > 0) {
+            setSizeErrorMessage(`Select valid size for: ${selectedItemsWithoutSize.map((item) => item.name).join(', ')} before placing the order.`);
             setShowSizeErrorModal(true);
             setPlacing(false);
             return;
@@ -110,7 +123,7 @@ const Checkout = () => {
                 totalAmount: total
             });
 
-            dispatch(clearCart());
+            // dispatch(clearCart()); // Commented out to keep items in cart after order
             navigate('/orders', { replace: true });
         } catch (err) {
             setError(err.message);
@@ -234,8 +247,8 @@ const Checkout = () => {
                             <span>{formatPrice(total)}</span>
                         </div>
 
-                        <button type="submit" className="checkout-submit" disabled={placing}>
-                            {placing ? 'Placing order...' : 'Place order'}
+                        <button type="submit" className="checkout-submit" disabled={placing || itemsToOrder.length === 0 || itemsToOrder.some((item) => !item.size)}>
+                            {placing ? 'Placing order...' : itemsToOrder.length === 0 ? 'Select items in cart first' : itemsToOrder.some((item) => !item.size) ? 'Select sizes in cart first' : 'Place order'}
                         </button>
 
                         <Link to="/cart" className="checkout-back-link">Back to cart</Link>
@@ -258,6 +271,23 @@ const Checkout = () => {
                     navigate('/cart');
                 }}
                 onCancel={() => setShowSizeErrorModal(false)}
+            />
+
+            {/* No items selected modal */}
+            <ConfirmModal
+                isOpen={showNoItemsModal}
+                title="No Items Selected"
+                message="Please select items in your cart or use 'Buy Now' from a product page."
+                confirmText="Go to Cart"
+                cancelText=""
+                iconBg="#fdecea"
+                iconColor="#ff6b00"
+                confirmVariant="primary"
+                onConfirm={() => {
+                    setShowNoItemsModal(false);
+                    navigate('/cart');
+                }}
+                onCancel={() => setShowNoItemsModal(false)}
             />
         </main>
     );

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Minus, Plus, RotateCcw, ShieldCheck, ShoppingCart, Star, Truck, Zap } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-import { addToCart } from '../redux/cartSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { addToCart, removeFromCart } from '../redux/cartSlice';
 import apiService from '../services/api';
 import '../style/showProduct.css';
 import Loading from '../components/Loading';
@@ -21,12 +21,16 @@ const ShowProduct = () => {
     const { id } = useParams();
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const cartItem = useSelector((state) => state.cart.cartItem);
     const [product, setProduct] = useState(null);
     const [quantity, setQuantity] = useState(1);
     const [size, setSize] = useState(null);
     const [sizeError, setSizeError] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+
+    // Check if this product already exists in cart (any size)
+    const existingCartItem = cartItem.find((item) => item._id === id);
 
     useEffect(() => {
         let isMounted = true;
@@ -61,6 +65,13 @@ const ShowProduct = () => {
     const selectSize = (value) => {
         setSize(value);
         setSizeError(false);
+
+        // If product already exists in cart with a different size, update it
+        if (existingCartItem && existingCartItem.size !== value) {
+            const oldKey = `${existingCartItem._id}__${existingCartItem.size || 'default'}`;
+            dispatch(removeFromCart(oldKey));
+            // Will be re-added with new size when user clicks Add to Cart
+        }
     };
 
     const cartPayload = () => ({
@@ -74,12 +85,38 @@ const ShowProduct = () => {
 
     const handleAddToCart = () => {
         if (!size) { setSizeError(true); return false; }
+        // If product already in cart with different size, remove old entry first
+        if (existingCartItem && existingCartItem.size !== size) {
+            const oldKey = `${existingCartItem._id}__${existingCartItem.size || 'default'}`;
+            dispatch(removeFromCart(oldKey));
+        }
         dispatch(addToCart(cartPayload()));
         return true;
     };
 
     const handleBuyNow = () => {
-        if (handleAddToCart()) navigate('/checkout');
+        if (!size) { setSizeError(true); return; }
+
+        // If product already in cart with different size, remove old entry first
+        if (existingCartItem && existingCartItem.size !== size) {
+            const oldKey = `${existingCartItem._id}__${existingCartItem.size || 'default'}`;
+            dispatch(removeFromCart(oldKey));
+        }
+
+        // Add the product to cart with selected size and quantity
+        dispatch(addToCart({
+            _id: product._id,
+            name: product.name,
+            price: product.price,
+            imageUrl: product.imageUrl,
+            size,
+            quantity
+        }));
+
+        // Store only this product's key for checkout
+        const buyNowKey = `${product._id}__${size}`;
+        sessionStorage.setItem('cartSelectedKeys', JSON.stringify([buyNowKey]));
+        navigate('/checkout');
     };
 
     if (loading) {

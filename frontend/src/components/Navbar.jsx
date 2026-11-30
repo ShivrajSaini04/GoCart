@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-    Search, Heart, UserRound, ShoppingCart, LogOut, TruckElectric, LayoutDashboard
+    Search, Heart, UserRound, ShoppingCart, LogOut, LayoutDashboard
 } from "lucide-react";
 
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -47,13 +47,6 @@ const Navbar = () => {
 
     return (
         <header className="navbar-wrapper">
-
-            {/* Top Announcement */}
-            <div className="announcement-bar">
-                <TruckElectric className="shipping-nav-icon" /> Free Shipping on orders above ₹999
-                <span>|</span>
-                7-Day Easy Returns
-            </div>
 
             {/* Main Navbar */}
             <div className="navbar-main">

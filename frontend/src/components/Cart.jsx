@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { removeFromCart, updateCartQuantity, clearCart } from '../redux/cartSlice';
 import { formatPrice, getCartTotals, FREE_SHIPPING_ABOVE } from '../utils/price';
+import ConfirmModal from '../components/ConfirmModal';
 import '../style/cart.css';
 
 const Cart = () => {
@@ -12,17 +13,21 @@ const Cart = () => {
     const navigate = useNavigate();
 
     const [selectedKeys, setSelectedKeys] = useState([]);
+    const [showClearModal, setShowClearModal] = useState(false);
 
     const cartKeyOf = (item) => item.cartKey || `${item._id}__${item.size || 'default'}`;
     const allKeys = cartItem.map(cartKeyOf);
+    // Only explicitly selected items are included in the order
     const selectedItems = cartItem.filter((item) =>
-        selectedKeys.length === 0 ? true : selectedKeys.includes(cartKeyOf(item))
+        selectedKeys.includes(cartKeyOf(item))
     );
+
+    // Check if any SELECTED item is missing size
+    const selectedItemsWithoutSize = selectedItems.filter((item) => !item.size);
+    const hasSelectedItemsWithoutSize = selectedItemsWithoutSize.length > 0;
 
     const { subtotal, shipping, total } = getCartTotals(selectedItems);
 
-    // Older carts saved before sizes existed have no cartKey; rebuild it the same
-    // way the reducer does so remove/update still target the right line.
     const keyOf = (item) => item.cartKey || `${item._id}__${item.size || 'default'}`;
 
     const changeQuantity = (item, amount) => {
@@ -47,7 +52,11 @@ const Cart = () => {
             <div className="cart-container">
                 <header className="cart-header">
                     <h1>Shopping cart</h1>
-                    <button type="button" className="cart-clear-btn" onClick={() => dispatch(clearCart())}>
+                    <button
+                        type="button"
+                        className="cart-clear-btn"
+                        onClick={() => setShowClearModal(true)}
+                    >
                         Clear cart
                     </button>
                 </header>
@@ -56,63 +65,71 @@ const Cart = () => {
                     <section className="cart-items">
                         {cartItem.map((item) => {
                             const key = cartKeyOf(item);
-                            const isSelected = selectedKeys.length === 0 || selectedKeys.includes(key);
+                            const isSelected = selectedKeys.includes(key);
+                            const itemQty = item.quantity || 1;
                             return (
-                            <article className="cart-item" key={key}>
-                                <Link to={`/products/${item._id}`} className="cart-item-image">
-                                    <img src={item.imageUrl || '/placeholder.jpg'} alt={item.name} />
-                                </Link>
+                                <article className="cart-item" key={key}>
+                                    <div className="cart-item-image-container">
+                                        <input
+                                            type="checkbox"
+                                            className="cart-item-checkbox"
+                                            checked={isSelected}
+                                            onChange={() => {
+                                                if (selectedKeys.includes(key)) {
+                                                    setSelectedKeys(selectedKeys.filter((k) => k !== key));
+                                                } else {
+                                                    setSelectedKeys([...selectedKeys, key]);
+                                                }
+                                            }}
+                                            aria-label={`Select ${item.name}`}
+                                        />
+                                        <Link to={`/products/${item._id}`} className="cart-item-image">
+                                            <img src={item.imageUrl || '/placeholder.jpg'} alt={item.name} />
+                                        </Link>
+                                    </div>
 
-                                <div className="cart-item-details">
-                                    <input
-                                        type="checkbox"
-                                        checked={isSelected}
-                                        onChange={() => {
-                                            if (selectedKeys.length === 0) {
-                                                setSelectedKeys(allKeys.filter((k) => k !== key));
-                                            } else if (selectedKeys.includes(key)) {
-                                                setSelectedKeys(selectedKeys.filter((k) => k !== key));
-                                            } else {
-                                                setSelectedKeys([...selectedKeys, key]);
-                                            }
-                                        }}
-                                        style={{ marginTop: 2 }}
-                                    />
-                                    <Link to={`/products/${item._id}`} className="cart-item-name">{item.name}</Link>
-                                    {item.size && <span className="cart-item-size">Size: UK {item.size}</span>}
-                                    <p className="cart-item-price">{formatPrice(item.price)}</p>
+                                    <div className="cart-item-details">
+                                        <Link to={`/products/${item._id}`} className="cart-item-name">{item.name}</Link>
 
-                                    <div className="cart-item-controls">
-                                        <div className="cart-quantity">
-                                            <button
-                                                type="button"
-                                                onClick={() => changeQuantity(item, -1)}
-                                                aria-label={`Decrease quantity of ${item.name}`}
-                                            >
-                                                <Minus size={15} />
-                                            </button>
-                                            <span>{item.quantity || 1}</span>
-                                            <button
-                                                type="button"
-                                                onClick={() => changeQuantity(item, 1)}
-                                                aria-label={`Increase quantity of ${item.name}`}
-                                            >
-                                                <Plus size={15} />
-                                            </button>
+                                        <div className="cart-item-price-row">
+                                            <span className="cart-item-price">{formatPrice(item.price)}</span>
+                                            {item.size && (
+                                                <span className="cart-item-size">Size: UK {item.size}</span>
+                                            )}
                                         </div>
 
-                                        <button
-                                            type="button"
-                                            className="cart-remove-btn"
-                                            onClick={() => dispatch(removeFromCart(keyOf(item)))}
-                                        >
-                                            <Trash2 size={16} /> Remove
-                                        </button>
-                                    </div>
-                                </div>
+                                        <div className="cart-item-controls">
+                                            <div className="cart-quantity">
+                                                <button
+                                                    type="button"
+                                                    disabled={itemQty <= 1}
+                                                    onClick={() => changeQuantity(item, -1)}
+                                                    aria-label={`Decrease quantity of ${item.name}`}
+                                                >
+                                                    <Minus size={15} />
+                                                </button>
+                                                <span>{itemQty}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => changeQuantity(item, 1)}
+                                                    aria-label={`Increase quantity of ${item.name}`}
+                                                >
+                                                    <Plus size={15} />
+                                                </button>
+                                            </div>
 
-                                <p className="cart-item-total">{formatPrice(item.price * (item.quantity || 1))}</p>
-                            </article>
+                                            <button
+                                                type="button"
+                                                className="cart-remove-btn"
+                                                onClick={() => dispatch(removeFromCart(keyOf(item)))}
+                                            >
+                                                <Trash2 size={16} /> Remove
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <p className="cart-item-total">{formatPrice(item.price * itemQty)}</p>
+                                </article>
                             );
                         })}
                     </section>
@@ -141,15 +158,29 @@ const Cart = () => {
                             <span>{formatPrice(total)}</span>
                         </div>
 
-                        {selectedItems.some((item) => !item.size) ? (
+                        {hasSelectedItemsWithoutSize ? (
                             <p className="cart-summary-hint" style={{ color: '#f04438', marginBottom: 12 }}>
-                                Select valid size for: {selectedItems.filter((item) => !item.size).map((item) => item.name).join(', ')} before checkout
+                                Select valid size for: {selectedItemsWithoutSize.map((item) => item.name).join(', ')} before checkout
                             </p>
                         ) : null}
-                        <button type="button" className="cart-primary-btn" onClick={() => {
-                            sessionStorage.setItem('cartSelectedKeys', JSON.stringify(selectedKeys));
-                            navigate('/checkout');
-                        }}>
+                        <button
+                            type="button"
+                            className="cart-primary-btn"
+                            onClick={() => {
+                                if (hasSelectedItemsWithoutSize) {
+                                    alert(`Please select a valid size for: ${selectedItemsWithoutSize.map((item) => item.name).join(', ')}`);
+                                    return;
+                                }
+                                if (selectedKeys.length === 0) {
+                                    alert('Please select at least one item to checkout.');
+                                    return;
+                                }
+                                sessionStorage.setItem('cartSelectedKeys', JSON.stringify(selectedKeys));
+                                navigate('/checkout');
+                            }}
+                            disabled={hasSelectedItemsWithoutSize || selectedKeys.length === 0}
+                            style={hasSelectedItemsWithoutSize || selectedKeys.length === 0 ? { opacity: 0.6, cursor: 'not-allowed' } : {}}
+                        >
                             Proceed to checkout
                         </button>
 
@@ -157,6 +188,24 @@ const Cart = () => {
                     </aside>
                 </div>
             </div>
+
+            {/* Clear cart confirmation modal */}
+            <ConfirmModal
+                isOpen={showClearModal}
+                title="Clear Cart"
+                message="Are you sure you want to remove all items from your cart?"
+                confirmText="Clear"
+                cancelText="Cancel"
+                iconBg="#fff0f0"
+                iconColor="#f04438"
+                confirmVariant="danger"
+                onConfirm={() => {
+                    setShowClearModal(false);
+                    dispatch(clearCart());
+                    setSelectedKeys([]);
+                }}
+                onCancel={() => setShowClearModal(false)}
+            />
         </main>
     );
 };
