@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
     Search, Heart, UserRound, ShoppingCart, LogOut, LayoutDashboard
 } from "lucide-react";
@@ -12,6 +12,7 @@ import ConfirmModal from "./ConfirmModal";
 
 const Navbar = () => {
     const [showLogoutModal, setShowLogoutModal] = useState(false);
+    const [isNavbarVisible, setIsNavbarVisible] = useState(true);
     const cartItem = useSelector((state) => state.cart.cartItem);
     const cartCount = cartItem.reduce((sum, item) => sum + (item.quantity || 1), 0);
     const user = useSelector((state) => state.auth.user);
@@ -24,6 +25,37 @@ const Navbar = () => {
     const onProducts = pathname === '/products' || pathname === '/all';
     const activeCategory = onProducts ? searchParams.get('category') || '' : '';
     const activeSort = onProducts ? searchParams.get('sort') || '' : '';
+
+    useEffect(() => {
+        let timeoutId = null;
+        let lastScrollY = window.scrollY;
+        let isScrollingDown = false;
+
+        const handleScroll = () => {
+            const currentScrollY = window.scrollY;
+
+            if (currentScrollY > lastScrollY) {
+                isScrollingDown = true;
+            } else {
+                isScrollingDown = false;
+            }
+
+            lastScrollY = currentScrollY <= 0 ? 0 : currentScrollY;
+
+            // Hide navbar when scrolling down, show when scrolling up
+            if (isScrollingDown) {
+                setIsNavbarVisible(false);
+            } else {
+                setIsNavbarVisible(true);
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+        };
+    }, []);
 
     const categoryLinks = [
         { label: 'Home', to: '/', isActive: pathname === '/' },
@@ -46,9 +78,7 @@ const Navbar = () => {
     };
 
     return (
-        <header className="navbar-wrapper">
-
-            {/* Main Navbar */}
+        <header className={`navbar-wrapper ${isNavbarVisible ? '' : 'navbar-hidden'}`}>
             <div className="navbar-main">
 
                 {/* Logo */}
@@ -92,16 +122,6 @@ const Navbar = () => {
                                 <UserRound size={20} />
                                 <span>{user.name.split(" ")[0]}</span>
                             </NavLink>
-
-                            <button
-                                type="button"
-                                className="nav-action nav-logout"
-                                onClick={() => setShowLogoutModal(true)}
-                                title="Sign out"
-                            >
-                                <LogOut size={20} />
-                                <span>Logout</span>
-                            </button>
                         </>
                     ) : (
                         <NavLink to="/login" className="nav-action">

@@ -11,6 +11,11 @@
     position: sticky;
     top: 0;
     z-index: 50;
+    transition: transform 0.3s ease;
+}
+
+.navbar-hidden {
+    transform: translateY(-100%);
 }
 
 /* ---------------- TOP BAR ---------------- */
@@ -33,6 +38,12 @@
     position: relative;
 }
 
+.navbar-hidden {
+    transform: translateY(-100%) !important;
+    transition: transform 0.3s ease !important;
+}
+
+/* Keep original .announcement-dismiss */
 .announcement-dismiss {
     position: absolute;
     right: 16px;

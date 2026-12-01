@@ -2,12 +2,15 @@ import { Outlet } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import AnnouncementBar from "../components/AnnouncementBar";
 import Footer from "../components/Footer";
+import ErrorBoundary from "./ErrorBoundary";
 
 function MainLayout() {
     return (
         <>
             <AnnouncementBar />
-            <Navbar />
+            <ErrorBoundary>
+                <Navbar />
+            </ErrorBoundary>
             <Outlet />
             <Footer />
         </>
