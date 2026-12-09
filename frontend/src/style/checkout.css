@@ -1,6 +1,6 @@
 .checkout-page {
     min-height: 65vh;
-    padding: 42px 20px 64px;
+    padding: 0 20px 64px;
     background: #f8f8f8;
 }
 
@@ -9,8 +9,15 @@
     margin: 0 auto;
 }
 
-.checkout-container > h1 {
-    margin: 0 0 20px;
+.checkout-page-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.checkout-page-heading h1 {
+    margin: 0;
     color: #111111;
     font-size: clamp(1.5rem, 3vw, 2rem);
     letter-spacing: -.02em;
@@ -210,7 +217,7 @@
 
 .checkout-empty {
     width: min(480px, 100%);
-    margin: 30px auto;
+    margin: 0 auto 30px;
     padding: 44px 26px;
     background: #fff;
     border-radius: 14px;
@@ -257,7 +264,7 @@
 
 @media (max-width: 560px) {
     .checkout-page {
-        padding: 24px 14px 45px;
+        padding: 0 14px 45px;
     }
 
     .checkout-panel {
@@ -267,5 +274,15 @@
     .checkout-field-row {
         grid-template-columns: 1fr;
         gap: 0;
+    }
+
+    .checkout-field-row--phone-postal {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .checkout-field-row--city-country {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 }

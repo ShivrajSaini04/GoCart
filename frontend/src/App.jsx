@@ -9,6 +9,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import VerifyOtp from './pages/VerifyOtp';
 import Checkout from './pages/Checkout';
+import OrderDetail from './pages/OrderDetail';
 import Orders from './pages/Orders';
 import Account from './pages/Account';
 import AddProduct from './pages/AddProduct';
@@ -37,21 +38,22 @@ function App() {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
         </Route>
-        
+
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/verify-otp" element={<VerifyOtp />} />
 
         <Route path="/checkout" element={<ProtectedRoute requireVerified><Checkout /></ProtectedRoute>} />
         <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
-        
+<Route path="/orders/:orderId" element={<ProtectedRoute><OrderDetail /></ProtectedRoute>} />
+
 
          {/* only for admin  */}
 
         <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="/admin/add-product" element={<ProtectedRoute requireAdmin><AddProduct /></ProtectedRoute>} />
         <Route path="/admin/dashboard" element={<ProtectedRoute requireAdmin><AdminDashboard /></ProtectedRoute>} />
-       
+
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

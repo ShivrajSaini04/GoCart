@@ -5,6 +5,7 @@ import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { removeFromCart, updateCartQuantity, clearCart } from '../redux/cartSlice';
 import { formatPrice, getCartTotals, FREE_SHIPPING_ABOVE } from '../utils/price';
 import ConfirmModal from '../components/ConfirmModal';
+import BackButton from './BackButton';
 import '../style/cart.css';
 
 const Cart = () => {
@@ -37,11 +38,14 @@ const Cart = () => {
     if (cartItem.length === 0) {
         return (
             <main className="cart-page">
-                <div className="cart-empty">
-                    <ShoppingBag size={42} />
-                    <h1>Your cart is empty</h1>
-                    <p>Browse the store and add the products you like.</p>
-                    <Link to="/products" className="cart-primary-btn">Start shopping</Link>
+                <div className="cart-empty-wrap">
+                    <BackButton to="/products" label="Back to products" />
+                    <div className="cart-empty">
+                        <ShoppingBag size={42} />
+                        <h1>Your cart is empty</h1>
+                        <p>Browse the store and add the products you like.</p>
+                        <Link to="/products" className="cart-primary-btn">Start shopping</Link>
+                    </div>
                 </div>
             </main>
         );
@@ -51,7 +55,10 @@ const Cart = () => {
         <main className="cart-page">
             <div className="cart-container">
                 <header className="cart-header">
-                    <h1>Shopping cart</h1>
+                    <div className="cart-title-group">
+                        <BackButton to="/products" label="Back to products" />
+                        <h1>Shopping cart</h1>
+                    </div>
                     <button
                         type="button"
                         className="cart-clear-btn"

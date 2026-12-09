@@ -3,6 +3,7 @@ import Carousel from "react-bootstrap/Carousel";
 import { Link } from "react-router-dom";
 import { ArrowRight, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import ProductCard from "../components/ProductCard";
+import Loading from "../components/Loading";
 import apiService from "../services/api";
 import "../style/home.css";
 import { categoryCard, hero_image } from "../assets/images/hero_image";
@@ -138,7 +139,10 @@ const Home = () => {
                     <Link to="/products?sort=rating">See more</Link>
                 </div>
                 {loading ? (
-                    <p className="home-status">Loading sneakers...</p>
+                    <div className="home-status" role="status" aria-live="polite">
+                        <Loading />
+                        <span>Loading sneakers...</span>
+                    </div>
                 ) : (
                     <div className="home-product-grid">
                         {topRated.map((product) => (
@@ -154,7 +158,10 @@ const Home = () => {
                     <Link to="/products">See more</Link>
                 </div>
                 {loading ? (
-                    <p className="home-status">Loading sneakers...</p>
+                    <div className="home-status" role="status" aria-live="polite">
+                        <Loading />
+                        <span>Loading sneakers...</span>
+                    </div>
                 ) : (
                     <div className="home-product-grid">
                         {newArrivals.map((product) => (

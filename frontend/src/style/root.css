@@ -5,7 +5,7 @@
     min-height: 100vh;
     background: linear-gradient(135deg, #f4f7ff 0%, #fff8f0 48%, #effaf7 100%);
     color: #1d2939;
-    padding: 20px 20px 60px;
+    padding: 0 20px 60px;
 }
 
 .root-container {
@@ -60,7 +60,8 @@
     color: rgba(255, 255, 255, .45);
 }
 
-.root-crumbs a {
+.root-crumbs a,
+.root-crumb-home {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -70,6 +71,14 @@
 }
 
 .root-crumbs a:hover {
+    color: #ff8a2b;
+}
+
+.root-crumbs .gocart-back-button {
+    color: rgba(255, 255, 255, .68);
+}
+
+.root-crumbs .gocart-back-button:hover {
     color: #ff8a2b;
 }
 
@@ -308,37 +317,6 @@
     }
 }
 
-/* Loading State */
-.loading-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 400px;
-    gap: 20px;
-}
-
-.spinner {
-    width: 50px;
-    height: 50px;
-    border: 4px solid #e0e0e0;
-    border-top-color: #ff6b00;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.loading-text {
-    font-size: 16px;
-    color: #666;
-    font-weight: 600;
-}
-
 /* Error State */
 .error-container {
     background: #FFF7ED;
@@ -498,7 +476,7 @@
 /* Responsive */
 @media (max-width: 768px) {
     .root-page {
-        padding: 30px 15px 50px;
+        padding: 0 15px 50px;
     }
 
     .root-header-inner {

@@ -7,11 +7,12 @@ import { formatPrice, getCartTotals } from '../utils/price';
 import { loadRazorpayCheckout } from '../utils/razorpay';
 import apiService from '../services/api';
 import ConfirmModal from '../components/ConfirmModal';
+import BackButton from '../components/BackButton';
 import '../style/checkout.css';
 
 const RAZORPAY_KEY = import.meta.env.VITE_RAZORPAY_KEY_ID;
 
-const emptyAddress = { fullname: '', street: '', city: '', postalCode: '', country: 'India' };
+const emptyAddress = { fullname: '', phoneNumber: '', street: '', city: '', postalCode: '', country: 'India' };
 
 const cartKeyOf = (item) => item.cartKey || `${item._id}__${item.size || 'default'}`;
 
@@ -136,6 +137,7 @@ const Checkout = () => {
         return (
             <main className="checkout-page">
                 <div className="checkout-empty">
+                    <BackButton to="/cart" label="Back to cart" />
                     <h1>Nothing to check out</h1>
                     <p>Your cart is empty, so there is no order to place yet.</p>
                     <Link to="/products" className="checkout-submit-link">Browse products</Link>
@@ -147,7 +149,10 @@ const Checkout = () => {
     return (
         <main className="checkout-page">
             <div className="checkout-container">
+            <div className="checkout-page-heading">
+                <BackButton to="/cart" label="Back to cart" />
                 <h1>Checkout</h1>
+            </div>
 
                 {error && <p className="checkout-error">{error}</p>}
 
@@ -160,17 +165,23 @@ const Checkout = () => {
                             <input name="fullname" value={address.fullname} onChange={handleChange} required />
                         </label>
 
-                        <label className="checkout-field">
-                            <span>Street address</span>
-                            <input name="street" value={address.street} onChange={handleChange} required />
-                        </label>
-
-                        <div className="checkout-field-row">
+                        <div className="checkout-field-row checkout-field-row--phone-postal">
                             <label className="checkout-field">
-                                <span>City</span>
-                                <input name="city" value={address.city} onChange={handleChange} required />
+                                <span>Mobile number</span>
+                                <input
+                                    type="tel"
+                                    name="phoneNumber"
+                                    value={address.phoneNumber}
+                                    onChange={handleChange}
+                                    inputMode="numeric"
+                                    autoComplete="tel"
+                                    pattern="[0-9]{10}"
+                                    maxLength={10}
+                                    placeholder="10 digits"
+                                    title="Enter a valid 10-digit phone number"
+                                    required
+                                />
                             </label>
-
                             <label className="checkout-field">
                                 <span>Postal code</span>
                                 <input name="postalCode" value={address.postalCode} onChange={handleChange} required />
@@ -178,9 +189,22 @@ const Checkout = () => {
                         </div>
 
                         <label className="checkout-field">
-                            <span>Country</span>
-                            <input name="country" value={address.country} onChange={handleChange} required />
+                            <span>Street address</span>
+                            <input name="street" value={address.street} onChange={handleChange} required />
                         </label>
+
+                        <div className="checkout-field-row checkout-field-row--city-country">
+                            <label className="checkout-field">
+                                <span>City</span>
+                                <input name="city" value={address.city} onChange={handleChange} required />
+                            </label>
+                            <label className="checkout-field">
+                                <span>Country</span>
+                                <input name="country" value={address.country} onChange={handleChange} required />
+                            </label>
+                        </div>
+
+                        
 
                         <h2 className="checkout-payment-heading">Payment method</h2>
 

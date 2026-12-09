@@ -160,6 +160,9 @@ const updateOrderStatus = async (req, res) => {
                 .status(400)
                 .json({ message: "Invalid status. Must be pending, shipped, or delivered." });
         }
+        if (order.status === "cancelled") {
+            return res.status(400).json({ message: "Cancelled orders cannot be updated." });
+        }
 
         const previousStatus = order.status;
         order.status = status;

@@ -74,6 +74,14 @@ export const apiService = {
 
     getMyOrders: (userId) => request(`/orders/${userId}/myorders`, { auth: true }),
 
+    getOrderDetail: (userId, orderId) => request(`/orders/${userId}/myorders/${orderId}`, { auth: true }),
+
+    cancelOrder: (orderId) =>
+        request(`/orders/${orderId}/cancel`, { method: 'PATCH', auth: true }),
+
+    requestOrderReturn: (orderId) =>
+        request(`/orders/${orderId}/return`, { method: 'POST', auth: true }),
+
     // Payment
     createPaymentOrder: (amount) =>
         request('/payment/order', { method: 'POST', auth: true, body: { amount } }),

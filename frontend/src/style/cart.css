@@ -1,6 +1,6 @@
 .cart-page {
     min-height: 65vh;
-    padding: 42px 20px 64px;
+    padding: 0 20px 64px;
     background: #f8f8f8;
 }
 
@@ -14,6 +14,26 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 22px;
+}
+
+.cart-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cart-empty-wrap {
+    width: min(480px, 100%);
+    margin: 0 auto;
+}
+
+.cart-empty-wrap > .gocart-back-button {
+    margin-bottom: 12px;
+}
+
+.cart-empty-wrap .cart-empty {
+    width: 100%;
+    margin: 0;
 }
 
 .cart-header h1 {
@@ -316,7 +336,7 @@
 
 @media (max-width: 620px) {
     .cart-page {
-        padding: 24px 14px 45px;
+        padding: 0 14px 45px;
     }
 
     .cart-item {

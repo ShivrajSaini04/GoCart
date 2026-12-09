@@ -2,7 +2,7 @@
 
 .static-page {
     min-height: 65vh;
-    padding: 46px 20px 64px;
+    padding: 0 20px 64px;
     background: #f8f8f8;
 }
 
@@ -152,7 +152,7 @@
 
 .notfound-box {
     width: min(520px, 100%);
-    margin: 20px auto;
+    margin: 0 auto 20px;
     padding: 50px 30px;
     background: #fff;
     border-radius: 14px;
@@ -202,7 +202,7 @@
 
 @media (max-width: 560px) {
     .static-page {
-        padding: 28px 14px 45px;
+        padding: 0 14px 45px;
     }
 
     .static-section {

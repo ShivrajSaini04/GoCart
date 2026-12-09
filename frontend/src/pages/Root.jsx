@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { House, ShieldCheck, Truck } from 'lucide-react';
+import { ShieldCheck, Truck } from 'lucide-react';
 import '../style/root.css';
 import ProductCard from '../components/ProductCard';
+import BackButton from '../components/BackButton';
 import apiService from '../services/api';
-import Loading from '../components/Loading';
-import { Link, useSearchParams } from 'react-router-dom';
+import PageLoading from '../components/PageLoading';
+import { useSearchParams } from 'react-router-dom';
 
 const sortOptions = [
     { value: 'newest', label: 'Newest' },
@@ -95,6 +96,14 @@ const Root = () => {
         setSearchParams(next, { replace: true });
     };
 
+    if (loading) {
+        return (
+            <main className="root-page">
+                <PageLoading className="page-loading--full" message="Loading amazing products..." />
+            </main>
+        );
+    }
+
     return (
         <div className="root-page">
             <div className="root-container">
@@ -105,7 +114,7 @@ const Root = () => {
                 >
                     <div className="root-header-inner">
                         <nav className="root-crumbs" aria-label="Breadcrumb">
-                            <Link to="/"><House size={15} /> Home</Link>
+                            <BackButton to="/" label="Back to shop" />
                             <span className="root-crumb-sep">/</span>
                             <span className="root-crumb-current">
                                 {category || (searchTerm ? 'Search' : 'All Sneakers')}
@@ -146,15 +155,6 @@ const Root = () => {
                                 </button>
                             ))}
                         </div>
-                    </div>
-                )}
-
-                {/* Loading State */}
-                {loading && (
-                    <div className="loading-container">
-                        {/* <div className="spinner"></div> */}
-                        <Loading />
-                        <p className="loading-text">Loading amazing products...</p>
                     </div>
                 )}
 

@@ -2,7 +2,7 @@
     display: grid;
     place-items: center;
     min-height: 70vh;
-    padding: 40px 20px 64px;
+    padding: 0 20px 64px;
     background: #f8f8f8;
 }
 
@@ -253,7 +253,7 @@
 
 @media (max-width: 520px) {
     .auth-page {
-        padding: 24px 14px 48px;
+        padding: 0 14px 48px;
     }
 
     .auth-card {

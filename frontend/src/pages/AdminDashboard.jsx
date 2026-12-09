@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { logout } from '../redux/authSlice';
+import PageLoading from '../components/PageLoading';
+import BackButton from '../components/BackButton';
 import {
   LayoutDashboard, Package, ShoppingCart, Users, LogOut,
   Plus, Search, Pencil, Trash2, AlertTriangle, IndianRupee,
@@ -254,10 +256,7 @@ const AdminDashboard = () => {
   // ─── Loading / Error ──────────────────────────────────
   if (loading) return (
     <div className="admin-page">
-      <div className="admin-loading">
-        <div className="admin-spinner" />
-        <p>Loading dashboard…</p>
-      </div>
+      <PageLoading className="page-loading--full" message="Loading dashboard..." />
     </div>
   );
 
@@ -287,6 +286,7 @@ const AdminDashboard = () => {
       {/* ── Header ── */}
       <div className="admin-header">
         <div className="admin-header-left">
+          <BackButton to="/" label="Back to shop" />
           <h1>Admin Dashboard</h1>
           <p>Manage your store, track orders, and monitor performance</p>
         </div>
@@ -793,7 +793,8 @@ const AdminDashboard = () => {
                   <strong>{viewOrder.address?.fullname || viewOrder.user?.name}</strong><br />
                   {viewOrder.address?.street}<br />
                   {viewOrder.address?.city}, {viewOrder.address?.postalCode}<br />
-                  {viewOrder.address?.country}
+                  {viewOrder.address?.country}<br />
+                  {viewOrder.address?.phoneNumber && <>Phone: {viewOrder.address.phoneNumber}</>}
                 </div>
               </div>
 
